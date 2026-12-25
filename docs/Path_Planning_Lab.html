@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="比较 BFS、Dijkstra 和 A* 的交互式二维机器人路径规划实验台。">
+  <meta name="theme-color" content="#0a111b">
+  <title>二维路径规划实验台</title>
+<style>
+:root {
+  color-scheme: dark;
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --body: #0a111b; --panel: #101a28; --surface: #0c1521; --raised: #152232;
+  --border: #26374a; --line: #223145; --text: #ebf2fa; --muted: #a4b5c9; --quiet: #8095ac; --mint: #65e6c2;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 300px; background: radial-gradient(ellipse at 30% -8%, #102535 0, transparent 43%), var(--body); color: var(--text); }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 1.04rem; font-weight: 690; }
+h3 { font-size: .89rem; font-weight: 660; }
+button, input, select { font: inherit; min-width: 0; }
+button { color: inherit; cursor: pointer; border: 1px solid var(--border); border-radius: 7px; background: var(--raised); }
+button:hover:not(:disabled) { border-color: #4d6781; background: #203248; }
+button:disabled { cursor: default; opacity: .42; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, canvas:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.header { background: #0b1420d9; border-bottom: 1px solid var(--line); }
+.shell, .page { width: min(100%, 1550px); margin: auto; padding-inline: clamp(15px, 3.4vw, 52px); }
+.shell { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 13px; }
+.brand, .header-actions { display: flex; gap: 12px; align-items: center; }
+.brand canvas { width: 36px; height: 36px; border-radius: 9px; background: #17383a; }
+.brand strong, .brand small { display: block; }
+.brand small { margin-top: 3px; color: var(--quiet); font: 600 .68rem var(--mono); letter-spacing: .12em; }
+.privacy { color: var(--muted); white-space: nowrap; font-size: .82rem; }
+.privacy::before { content: "◇"; margin-right: 6px; color: #8cb6ad; }
+.outline, .primary { min-height: 38px; padding: 0 12px; white-space: nowrap; font-size: .875rem; font-weight: 650; }
+.primary { border-color: #8aefd3; background: var(--mint); color: #092720; min-height: 42px; padding-inline: 17px; }
+.primary:hover:not(:disabled) { background: #98f7dc; border-color: #98f7dc; }
+.play-icon { display: inline-block; width: 0; height: 0; margin-left: 2px; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.pause-icon { display: inline-block; width: 9px; height: 11px; border-inline: 3px solid currentColor; }
+.export-wrap { position: relative; }
+#export-menu { position: absolute; z-index: 5; top: calc(100% + 7px); right: 0; width: max-content; min-width: 185px; padding: 5px; border: 1px solid var(--border); border-radius: 10px; background: #172537; box-shadow: 0 8px 24px #0007; }
+#export-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; background: transparent; text-align: left; font-size: .875rem; }
+#export-menu button:hover:not(:disabled) { background: #233750; }
+.intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 25px; padding: 28px 0 22px; }
+.project { color: #84d8ca; font: 650 .73rem/1.4 var(--mono); letter-spacing: .105em; }
+h1 { font-size: clamp(2rem, 3.3vw, 3.05rem); font-weight: 770; letter-spacing: -.045em; line-height: 1.16; margin-top: 6px; }
+.subtitle { color: var(--muted); font-size: .95rem; line-height: 1.6; margin-top: 8px; }
+.workspace { display: grid; grid-template-columns: 232px minmax(0,1fr) 222px; gap: 15px; align-items: stretch; }
+.panel { min-width: 0; border: 1px solid var(--border); border-radius: 15px; background: var(--panel); box-shadow: 0 7px 18px #0002; }
+.editor { padding-inline: 15px; }
+.editor section { padding-block: 16px; }
+.editor section + section { border-top: 1px solid var(--line); }
+.presets, .brushes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-top: 11px; }
+.brushes { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.presets button, .brushes button { display: flex; align-items: center; gap: 5px; min-height: 35px; padding: 0 6px; font-size: .82rem; white-space: nowrap; }
+.brushes button { justify-content: center; gap: 3px; padding-inline: 3px; }
+.presets button[aria-pressed="true"], .brushes button[aria-pressed="true"] { border-color: #4aa28e; color: #a0f4df; background: #163536; }
+.symbol { display: inline-grid; place-items: center; flex-shrink: 0; width: 14px; color: #9bb2c9; font: 650 .94rem/1 var(--mono); }
+[aria-pressed="true"] .symbol, [data-key="start"] .symbol { color: var(--mint); }
+[data-key="goal"] .symbol { color: #ffb569; }
+[data-key="terrain"] .symbol { color: #ddad76; }
+.hint { margin-top: 9px; color: var(--muted); min-height: 2.3em; font-size: .78rem; line-height: 1.55; }
+#brush-hint { margin-bottom: 9px; }
+.field { display: flex; align-items: center; justify-content: space-between; gap: 5px; color: var(--muted); font-size: .84rem; }
+.field + .field { margin-top: 8px; }
+.robot-section h2 { margin-bottom: 10px; }
+input[type="number"], select { height: 32px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font-size: .85rem; }
+input[type="number"] { width: 69px; padding: 3px 6px; font-family: var(--mono); text-align: right; }
+select { appearance: none; padding: 3px 22px 3px 7px; background-image: linear-gradient(45deg, transparent 50%, #9db0c5 50%), linear-gradient(135deg, #9db0c5 50%, transparent 50%); background-position: calc(100% - 11px) 13px, calc(100% - 7px) 13px; background-size: 4px 4px; background-repeat: no-repeat; }
+summary { cursor: pointer; width: fit-content; }
+.editor details { margin-top: 10px; font-size: .8rem; color: var(--muted); }
+.dimensions { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 5px; margin-top: 8px; }
+.dimensions input { width: 100%; display: block; margin-top: 3px; }
+.dimensions button { min-height: 32px; padding: 0 7px; }
+.map-panel, .detail { padding: 15px; display: flex; flex-direction: column; }
+.map-heading, .map-heading > div { display: flex; align-items: center; gap: 9px; }
+.map-heading { justify-content: space-between; }
+#grid-size { padding: 3px 6px; border: 1px solid #314458; border-radius: 4px; color: #b8cce0; background: #172536; font: .73rem var(--mono); }
+#coordinates { color: var(--quiet); text-align: right; font: .75rem var(--mono); }
+#algorithms { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 9px; }
+#algorithms button { display: inline-flex; gap: 7px; align-items: center; min-height: 32px; padding-inline: 12px; color: var(--muted); font: 600 .86rem var(--mono); }
+.dot { display: inline-block; width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--algorithm-color); }
+#algorithms button[aria-pressed="true"] { border-color: color-mix(in srgb,var(--algorithm-color),transparent 50%); background: color-mix(in srgb,var(--algorithm-color) 15%,var(--surface)); color: var(--algorithm-color); }
+.map-figure { border: 1px solid #293b51; border-radius: 9px; overflow: hidden; background: #0b1420; }
+#map { display: block; width: 100%; cursor: crosshair; touch-action: none; }
+#map:focus-visible { outline-offset: -3px; }
+.legend { display: flex; flex-wrap: wrap; gap: 7px 12px; padding-block: 11px; color: var(--muted); font-size: .74rem; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.key.start { background: #6beaaf; }
+.key.goal { background: #ffae63; }
+.key.wall { background: #405570; }
+.key.terrain { background: #78513b; }
+.key.seen { background: #255055; border: 1px solid #3c6f72; }
+.key.open { background: #18303a; border: 1px dashed #62a59f; }
+.key.line { width: 13px; height: 3px; background: var(--map-color,var(--mint)); }
+.playback { margin-top: auto; padding-top: 9px; border-top: 1px solid var(--line); }
+.playback-header, .transport { display: flex; align-items: center; gap: 7px; }
+.playback-header { margin-bottom: 6px; }
+#counter { color: var(--muted); font: .75rem var(--mono); margin-left: 3px; }
+.speed-label { margin-left: auto; color: var(--muted); font-size: .79rem; }
+.playback select { height: 28px; font-size: .8rem; background-position-y: 11px; }
+.icon { width: 32px; height: 32px; display: inline-grid; place-items: center; flex-shrink: 0; padding: 0; font: 600 1.2rem/1 var(--mono); }
+#play { color: var(--mint); border-color: #387367; background: #16322f; }
+.transport input { flex: 1; min-width: 25px; margin-inline: 4px; accent-color: var(--mint); }
+#finish { min-height: 32px; padding-inline: 9px; font-size: .8rem; }
+.detail { justify-content: space-between; gap: 13px; }
+#active-algorithm { margin-top: 17px; color: var(--map-color,var(--mint)); font: 700 1.7rem/1 var(--mono); letter-spacing: -.05em; }
+#active-goal { margin-top: 6px; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+.stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-top: 14px; }
+.stats > div { padding: 8px 6px 9px; border-radius: 7px; background: #0c1623; border: 1px solid var(--line); }
+.stats span, .trace > span { display: block; font-size: .77rem; color: var(--muted); }
+.stats strong { display: block; margin-top: 5px; font: 680 clamp(.88rem,1.28vw,1.2rem)/1.25 var(--mono); }
+.stats strong small { color: var(--quiet); font: .67rem var(--mono); }
+#stat-cost { color: var(--map-color,var(--mint)); }
+.breakdown { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 13px; }
+.breakdown dl { margin: 9px 0 0; font-size: .82rem; }
+.breakdown dl div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; }
+.breakdown dt { color: var(--muted); }
+.breakdown dd { margin: 0; font-family: var(--mono); text-align: right; }
+.trace { padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); min-height: 85px; }
+.trace strong { display: block; margin-top: 4px; font-size: .88rem; }
+.trace p { margin-top: 4px; font-size: .76rem; line-height: 1.45; color: var(--muted); }
+.comparison { margin: 14px 0 32px; padding: 14px 17px 0; }
+.comparison > p { margin-block: 5px 11px; font-size: .82rem; color: var(--muted); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .84rem; white-space: nowrap; }
+thead { background: #0c1623; color: #b4c5d7; }
+th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); }
+tbody th, td:nth-child(n+4) { font-family: var(--mono); }
+.row-name { display: inline-flex; align-items: center; gap: 8px; }
+tbody tr[data-active="true"] { background: #172a37; }
+.found { color: #91e5cc; }
+.unreachable { color: #ffb478; }
+.method { font-size: .85rem; color: var(--muted); line-height: 1.7; padding: 10px 0 12px; }
+.method ul { margin: 7px 0 0; padding-left: 23px; }
+.method code { color: #ccdbec; }
+#notice { position: fixed; right: clamp(14px,3vw,48px); bottom: 18px; z-index: 7; max-width: min(90vw,440px); padding: 11px 16px; border: 1px solid #467a76; border-radius: 9px; background: #173139; color: #daf6ed; box-shadow: 0 8px 32px #0009; font-size: .88rem; }
+@media (max-width: 1230px) {
+  .workspace { grid-template-columns: 211px minmax(0,1fr) 184px; gap: 12px; }
+  .detail, .map-panel { padding: 12px; }
+  .editor { padding-inline: 12px; }
+}
+@media (max-width: 1000px) {
+  .workspace { grid-template-columns: 203px minmax(0,1fr); }
+  .detail { grid-column: 1/-1; display: grid; grid-template-columns: 2fr 1fr; align-items: center; }
+  .stats { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .breakdown dl { display: flex; gap: 9px 14px; flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  .shell { min-height: 60px; }
+  .brand, .header-actions { gap: 8px; }
+  .brand strong { font-size: .89rem; }
+  .privacy { display: none; }
+  .intro { padding-top: 20px; align-items: flex-start; flex-wrap: wrap; }
+  .project { font-size: .66rem; }
+  .workspace { grid-template-columns: 1fr; }
+  .editor { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+  .editor section { padding-block: 12px; }
+  .edit-section { grid-column: 1/-1; grid-row: 2; }
+  .editor .robot-section { grid-column: 2; grid-row: 1; border-top: 0; }
+  .presets button, .brushes button { font-size: .76rem; }
+  .brushes { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .detail { grid-column: auto; grid-template-columns: 1fr; }
+  .map-panel { padding: 10px; }
+  .transport { gap: 5px; }
+  .icon { width: 28px; }
+  .comparison { padding-inline: 11px; }
+}
+@media (max-width: 360px) {
+  .brand small { display: none; }
+  .shell, .page { padding-inline: 10px; }
+  .field { font-size: .74rem; }
+  .presets button { gap: 2px; padding-inline: 3px; font-size: .72rem; }
+}
+</style>
+</head>
+<body>
+<header class="header"><div class="shell">
+  <div class="brand"><canvas id="brand" width="72" height="72" aria-hidden="true"></canvas><div><strong>Path Planning Lab</strong><small>ROBOTICS RESEARCH</small></div></div>
+  <div class="header-actions"><span class="privacy">离线运行</span>
+    <div class="export-wrap"><button id="export-trigger" class="outline" aria-expanded="false" aria-controls="export-menu">导出数据</button>
+      <div id="export-menu" hidden>
+        <button id="config-export">导出实验配置 CSV</button>
+        <button id="results-export">导出对照结果 CSV</button>
+        <button id="config-import">导入实验配置 CSV</button>
+      </div>
+    </div>
+    <input type="file" id="file-input" accept=".csv,text/csv" hidden>
+  </div>
+</div></header>
+<main class="page">
+  <div class="intro">
+    <div><p class="project">2D ROBOT PATH PLANNING &amp; ALGORITHM BENCHMARKING</p><h1>二维路径规划实验台</h1>
+      <p class="subtitle">编辑地形与机器人参数，观察 BFS、Dijkstra 和 A* 如何在同一张地图上搜索。</p></div>
+    <button class="primary" id="run"><i class="play-icon" aria-hidden="true"></i>　运行实验</button>
+  </div>
+  <div class="workspace">
+    <aside class="panel editor" aria-label="实验设置">
+      <section><h2>实验场景</h2><div class="presets" id="presets" role="group" aria-label="预设场景"></div><p class="hint" id="scenario-hint"></p></section>
+      <section class="edit-section">
+        <h2>网格编辑</h2><div class="brushes" id="brushes" role="group" aria-label="绘图工具"></div><p class="hint" id="brush-hint"></p>
+        <label class="field" for="brush-cost"><span>地形笔刷成本</span><input id="brush-cost" type="number" min="0.01" max="99" step="0.01" value="4.50" inputmode="decimal" required></label>
+        <details><summary>网格尺寸</summary><form id="size-form" class="dimensions">
+          <label>列<input id="cols" type="number" min="8" max="48" required></label>
+          <label>行<input id="rows" type="number" min="6" max="32" required></label>
+          <button class="outline" type="submit">应用</button>
+        </form></details>
+      </section>
+      <section class="robot-section">
+        <h2>机器人参数</h2>
+        <label class="field" for="turn-cost"><span>每 90° 转向代价</span><input id="turn-cost" type="number" min="0" max="99" step="0.01" value="1.25" inputmode="decimal" required></label>
+        <label class="field" for="heading"><span>初始方向</span><select id="heading">
+          <option value="4">自由</option><option value="0">东 E</option><option value="1">南 S</option><option value="2">西 W</option><option value="3">北 N</option>
+        </select></label>
+      </section>
+    </aside>
+    <section class="panel map-panel" aria-labelledby="map-title">
+      <div class="map-heading"><div><h2 id="map-title">实验网格</h2><span id="grid-size"></span></div><span id="coordinates"></span></div>
+      <div id="algorithms" role="group" aria-label="地图显示算法"></div>
+      <div class="map-figure"><canvas id="map" tabindex="0" aria-label="实验网格。方向键移动，空格或回车应用画笔。"></canvas></div>
+      <div class="legend" aria-label="网格图例">
+        <span><i class="key start"></i>起点</span><span><i class="key goal"></i>终点</span>
+        <span><i class="key wall"></i>障碍</span><span><i class="key terrain"></i>地形成本</span>
+        <span><i class="key seen"></i>已展开</span><span><i class="key open"></i>待展开</span><span><i class="key line"></i>路径</span>
+      </div>
+      <div class="playback">
+        <div class="playback-header"><h3>搜索回放</h3><span id="counter">0 / 0</span>
+          <label class="speed-label" for="speed">速度</label><select id="speed" aria-label="回放速度">
+          <option value="20">慢速</option><option value="80">标准</option><option value="200" selected>快速</option><option value="500">极速</option></select>
+        </div>
+        <div class="transport">
+          <button id="restart" class="icon" title="回到第一帧" aria-label="回到第一帧">↺</button>
+          <button id="previous" class="icon" title="上一步" aria-label="上一步">‹</button>
+          <button id="play" class="icon" title="播放" aria-label="播放"><i class="play-icon" aria-hidden="true"></i></button>
+          <button id="next" class="icon" title="下一步" aria-label="下一步">›</button>
+          <input type="range" id="scrubber" min="0" max="1" value="0" aria-label="回放进度">
+          <button id="finish" class="outline">到末尾</button>
+        </div>
+      </div>
+    </section>
+    <aside class="panel detail" aria-labelledby="detail-title">
+      <div class="detail-top"><h2 id="detail-title">搜索详情</h2><div id="active-algorithm"></div><p id="active-goal"></p>
+        <div class="stats">
+          <div><span>累计代价</span><strong id="stat-cost">—</strong></div>
+          <div><span>路径长度</span><strong id="stat-steps">—</strong></div>
+          <div><span>访问网格</span><strong id="stat-cells">—</strong></div>
+          <div><span>运行时间</span><strong id="stat-time">—</strong></div>
+        </div>
+        <div class="breakdown"><h3>代价分解</h3><dl>
+          <div><dt>地面通行</dt><dd id="stat-terrain">—</dd></div><div><dt>转向合计</dt><dd id="stat-turn">—</dd></div><div><dt>展开状态</dt><dd id="stat-states">—</dd></div>
+        </dl></div>
+      </div>
+      <div class="trace"><span>当前搜索帧</span><strong id="trace-title"></strong><p id="trace-detail"></p></div>
+    </aside>
+  </div>
+  <section class="panel comparison" aria-labelledby="comparison-title">
+    <h2 id="comparison-title">算法对照</h2><p>同一实验配置下的完整运行结果</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">算法</th><th scope="col">优化目标</th><th scope="col">结果</th><th scope="col">路径长度</th><th scope="col">累计代价</th><th scope="col">访问网格</th><th scope="col">展开状态</th><th scope="col">运行时间</th></tr></thead>
+      <tbody id="comparison-body"></tbody>
+    </table></div>
+    <details class="method"><summary>实验口径与 CSV 格式</summary><ul>
+      <li>邻居按东、南、西、北的顺序生成。坐标按零基「行, 列」表示。路径长度等于移动步数。</li>
+      <li>单步代价 = 进入目标格的成本 + 转向代价。起点地形不计费。90° 收一次，180° 收两次。初始方向为自由时，首步免转向费。终点方向不限。</li>
+      <li>BFS 按位置搜索最少步数，累计代价在路径还原后计算。Dijkstra 与 A* 按「位置、到达方向」搜索最低代价。A* 的启发值为曼哈顿距离乘全图最低可通行地形成本。优先级相同时，先取较小的启发值，再按入队顺序处理。</li>
+      <li>访问网格按已展开的不同位置计数。展开状态按搜索空间中的状态计数。两者均计入实际展开的起点和终点。运行时间取 9 次纯搜索的中位数，排除回放记录、路径还原和渲染。</li>
+      <li>配置 CSV 每格一行，初始方向用 <code>free/E/S/W/N</code> 表示。结果 CSV 每种算法一行，路径使用 <code>行:列|行:列|…</code>。不可达时路径相关字段为空。</li>
+    </ul></details>
+  </section>
+  <div id="notice" role="status" hidden></div><div id="announcement" class="sr-only" aria-live="polite"></div>
+</main>
+<script>
+'use strict';
+const DIRECTIONS = [
+  { name: 'E', dr: 0, dc: 1 }, { name: 'S', dr: 1, dc: 0 },
+  { name: 'W', dr: 0, dc: -1 }, { name: 'N', dr: -1, dc: 0 },
+];
+const ALGORITHMS = {
+  bfs: { name: 'BFS', goal: '最少步数', color: '#83adff' },
+  dijkstra: { name: 'Dijkstra', goal: '最低代价', color: '#c8a5fb' },
+  astar: { name: 'A*', goal: '最低代价', color: '#65e6c2' },
+};
+const NO_HEADING = 4;
+
+class MinHeap {
+  items = [];
+
+  static before(a, b) {
+    return a.f < b.f || (a.f === b.f && (a.h < b.h || (a.h === b.h && a.order < b.order)));
+  }
+
+  push(item) {
+    const items = this.items;
+    let index = items.length;
+    items.push(item);
+    while (index > 0) {
+      const parent = (index - 1) >> 1;
+      if (!MinHeap.before(item, items[parent])) break;
+      items[index] = items[parent];
+      index = parent;
+    }
+    items[index] = item;
+  }
+
+  pop() {
+    const items = this.items;
+    const first = items[0];
+    const last = items.pop();
+    if (!items.length) return first;
+    let index = 0;
+    while (index * 2 + 1 < items.length) {
+      const left = index * 2 + 1;
+      const right = left + 1;
+      const child = right < items.length && MinHeap.before(items[right], items[left]) ? right : left;
+      if (!MinHeap.before(items[child], last)) break;
+      items[index] = items[child];
+      index = child;
+    }
+    items[index] = last;
+    return first;
+  }
+}
+
+function quarterTurns(previous, next) {
+  if (previous === NO_HEADING) return 0;
+  const difference = Math.abs(previous - next);
+  return Math.min(difference, 4 - difference);
+}
+
+function solve(config, algorithm, trace = true) {
+  const { rows, cols, walls, terrain, start, goal, turn, heading } = config;
+  const cellCount = rows * cols;
+  const weighted = algorithm !== 'bfs';
+  const stateCount = weighted ? cellCount * 5 : cellCount;
+  const firstState = weighted ? start * 5 + heading : start;
+  const cellOf = state => weighted ? Math.floor(state / 5) : state;
+  let minimumCost = 0;
+  if (algorithm === 'astar') {
+    minimumCost = Infinity;
+    for (let cell = 0; cell < cellCount; cell++) {
+      if (!walls[cell]) minimumCost = Math.min(minimumCost, terrain[cell]);
+    }
+  }
+  const goalRow = Math.floor(goal / cols);
+  const goalCol = goal % cols;
+  const heuristic = cell => (Math.abs(Math.floor(cell / cols) - goalRow) +
+    Math.abs(cell % cols - goalCol)) * minimumCost;
+
+  const distance = new Float64Array(stateCount).fill(Infinity);
+  const predecessor = new Int32Array(stateCount).fill(-1);
+  const expanded = new Uint8Array(stateCount);
+  const visitedCells = new Uint8Array(cellCount);
+  let expandedStates = 0;
+  let expandedCells = 0;
+  const events = trace ? [] : null;
+  const frontier = weighted ? new MinHeap() : [];
+  let head = 0;
+  let order = 0;
+  distance[firstState] = 0;
+  if (weighted) {
+    const h = heuristic(start);
+    frontier.push({ state: firstState, g: 0, h, f: h, order: order++ });
+  } else {
+    frontier.push(firstState);
+  }
+
+  let endState = -1;
+  while (weighted ? frontier.items.length : head < frontier.length) {
+    const entry = weighted ? frontier.pop() : null;
+    const state = weighted ? entry.state : frontier[head++];
+    if (expanded[state] || (weighted && entry.g !== distance[state])) continue;
+    const cell = cellOf(state);
+    expanded[state] = 1;
+    expandedStates++;
+    if (!visitedCells[cell]) {
+      visitedCells[cell] = 1;
+      expandedCells++;
+    }
+    const previousHeading = weighted ? state % 5 : NO_HEADING;
+    const event = trace ? { cell, heading: previousHeading, score: distance[state], opened: [] } : null;
+    if (event) events.push(event);
+    if (cell === goal) {
+      endState = state;
+      break;
+    }
+
+    const row = Math.floor(cell / cols);
+    const col = cell % cols;
+    for (let direction = 0; direction < DIRECTIONS.length; direction++) {
+      const { dr, dc } = DIRECTIONS[direction];
+      const nextRow = row + dr;
+      const nextCol = col + dc;
+      if (nextRow < 0 || nextRow >= rows || nextCol < 0 || nextCol >= cols) continue;
+      const nextCell = nextRow * cols + nextCol;
+      if (walls[nextCell]) continue;
+      const nextState = weighted ? nextCell * 5 + direction : nextCell;
+      const edge = weighted ? terrain[nextCell] + turn * quarterTurns(previousHeading, direction) : 1;
+      const nextDistance = distance[state] + edge;
+      if (expanded[nextState] || nextDistance >= distance[nextState]) continue;
+      if (event && distance[nextState] === Infinity) event.opened.push(nextCell);
+      distance[nextState] = nextDistance;
+      predecessor[nextState] = state;
+      if (weighted) {
+        const h = heuristic(nextCell);
+        frontier.push({ state: nextState, g: nextDistance, h, f: nextDistance + h, order: order++ });
+      } else {
+        frontier.push(nextState);
+      }
+    }
+  }
+
+  const found = endState !== -1;
+  if (!trace) return found;
+  const path = [];
+  for (let state = endState; state !== -1; state = predecessor[state]) path.push(cellOf(state));
+  path.reverse();
+  let groundCost = 0;
+  let turns = 0;
+  let previous = heading;
+  for (let index = 1; index < path.length; index++) {
+    const delta = path[index] - path[index - 1];
+    const direction = delta === 1 ? 0 : delta === cols ? 1 : delta === -1 ? 2 : 3;
+    groundCost += terrain[path[index]];
+    turns += quarterTurns(previous, direction);
+    previous = direction;
+  }
+  return {
+    found, path, expandedStates, expandedCells, events,
+    steps: found ? path.length - 1 : null,
+    turns: found ? turns : null,
+    groundCost: found ? groundCost : null,
+    turnCost: found ? turns * turn : null,
+    totalCost: found ? groundCost + turns * turn : null,
+  };
+}
+
+const PRESETS = {
+  terrain: { title: '粗糙地面', hint: '高成本区域可能让最短路线更昂贵。', symbol: '◩' },
+  uniform: { title: '均匀迷宫', hint: '地面成本一致、转向代价为零。', symbol: '▦' },
+  turning: { title: '转向取舍', hint: '步数相同的路线可能需要不同次数的转向。', symbol: '↱' },
+  blocked: { title: '目标不可达', hint: '连续墙体隔开起点与终点。', symbol: '⊘' },
+};
+
+function makePreset(name) {
+  const cols = 26;
+  const rows = 15;
+  const config = {
+    scenario: name, cols, rows,
+    terrain: Array(cols * rows).fill(100), walls: Array(cols * rows).fill(0),
+    start: 10 * cols + 2, goal: 4 * cols + 23,
+    turn: name === 'terrain' ? 125 : 0, heading: NO_HEADING,
+  };
+  const wall = (r, c) => { config.walls[r * cols + c] = 1; };
+  const horizontal = (r, from, to) => { for (let c = from; c <= to; c++) wall(r, c); };
+  const vertical = (c, from, to) => { for (let r = from; r <= to; r++) wall(r, c); };
+  const rough = (fromR, toR, fromC, toC, cost) => {
+    for (let r = fromR; r <= toR; r++) {
+      for (let c = fromC; c <= toC; c++) config.terrain[r * cols + c] = cost;
+    }
+  };
+
+  if (name === 'terrain' || name === 'uniform') {
+    vertical(5, 2, 8);
+    horizontal(2, 5, 8);
+    vertical(5, 12, 14);
+    horizontal(12, 5, 8);
+    horizontal(4, 9, 16);
+    vertical(16, 2, 4);
+    vertical(19, 5, 9);
+    horizontal(9, 19, 23);
+    horizontal(11, 11, 16);
+    vertical(11, 11, 13);
+    horizontal(12, 21, 24);
+    if (name === 'terrain') {
+      rough(4, 10, 8, 15, 450);
+      rough(6, 7, 16, 17, 275);
+      rough(1, 2, 20, 23, 275);
+      rough(10, 11, 1, 3, 175);
+    }
+  } else if (name === 'turning') {
+    config.start = 7 * cols + 2;
+    config.goal = 7 * cols + 23;
+    config.heading = 0;
+    config.turn = 650;
+    vertical(6, 5, 9);
+    vertical(10, 3, 7);
+    vertical(14, 6, 10);
+    vertical(18, 3, 7);
+    horizontal(11, 5, 19);
+  } else if (name === 'blocked') {
+    vertical(13, 0, rows - 1);
+    vertical(5, 2, 7);
+    horizontal(3, 5, 9);
+    horizontal(10, 7, 10);
+    horizontal(7, 17, 22);
+    vertical(17, 7, 11);
+  }
+  config.terrain[config.start] = 100;
+  config.terrain[config.goal] = 100;
+  return config;
+}
+
+function runExperiment(config) {
+  return Object.fromEntries(Object.keys(ALGORITHMS).map(algorithm => {
+    const result = solve(config, algorithm);
+    solve(config, algorithm, false);
+    const samples = [];
+    for (let run = 0; run < 9; run++) {
+      const start = performance.now();
+      solve(config, algorithm, false);
+      samples.push(performance.now() - start);
+    }
+    samples.sort((a, b) => a - b);
+    return [algorithm, { ...result, timeMs: samples[4], samples: samples.length }];
+  }));
+}
+
+const fields = [
+  'schema_version', 'scenario', 'rows', 'cols', 'start_row', 'start_col', 'goal_row', 'goal_col',
+  'initial_heading', 'turn_cost_per_90', 'row', 'col', 'is_wall', 'terrain_cost',
+];
+const money = value => value == null ? '—' : (value / 100).toFixed(2);
+const csv = (fields, rows) => [fields.join(','), ...rows.map(row => row.join(','))].join('\r\n') + '\r\n';
+
+function configCSV(config) {
+  const { rows, cols, start, goal, heading, turn, scenario, terrain, walls } = config;
+  const metadata = [1, scenario, rows, cols, Math.floor(start / cols), start % cols,
+    Math.floor(goal / cols), goal % cols, DIRECTIONS[heading]?.name ?? 'free', money(turn)];
+  return csv(fields, terrain.map((cost, cell) => [
+    ...metadata, Math.floor(cell / cols), cell % cols, walls[cell], money(cost),
+  ]));
+}
+
+function parseConfigCSV(source) {
+  const lines = source.trim().split(/\r?\n/);
+  const read = line => line.split(',').map(value => value.trim());
+  const invalid = () => { throw new Error('CSV 与实验配置格式不符。可先导出一份模板。'); };
+  if (read(lines.shift() ?? '').join(',') !== fields.join(',') || !lines.length) invalid();
+  const fixed = read(lines[0]).slice(0, 10);
+  const integer = (value, min, max) => {
+    const number = Number(value);
+    if (!/^\d+$/.test(value ?? '') || !Number.isInteger(number) || number < min || number > max) invalid();
+    return number;
+  };
+  const cents = (value, min) => {
+    if (!/^\d+(?:\.\d{1,2})?$/.test(value ?? '')) invalid();
+    const units = Math.round(Number(value) * 100);
+    if (units < min || units > 9900) invalid();
+    return units;
+  };
+  const rows = integer(fixed[2], 6, 32);
+  const cols = integer(fixed[3], 8, 48);
+  if (fixed[0] !== '1' || lines.length !== rows * cols) invalid();
+  const cell = (row, col) => integer(row, 0, rows - 1) * cols + integer(col, 0, cols - 1);
+  const heading = fixed[8] === 'free' ? NO_HEADING : DIRECTIONS.findIndex(direction => direction.name === fixed[8]);
+  if (heading < 0) invalid();
+  const config = {
+    scenario: Object.hasOwn(PRESETS, fixed[1]) ? fixed[1] : 'custom',
+    rows, cols, start: cell(fixed[4], fixed[5]), goal: cell(fixed[6], fixed[7]),
+    heading, turn: cents(fixed[9], 0), terrain: Array(rows * cols), walls: Array(rows * cols),
+  };
+  for (const line of lines) {
+    const values = read(line);
+    if (values.length !== fields.length || values.slice(0, 10).some((value, index) => value !== fixed[index])) invalid();
+    const index = cell(values[10], values[11]);
+    if (config.terrain[index] !== undefined) invalid();
+    config.walls[index] = integer(values[12], 0, 1);
+    config.terrain[index] = cents(values[13], 1);
+  }
+  if (config.walls[config.start] || config.walls[config.goal]) invalid();
+  return config;
+}
+
+function resultsCSV(config, results) {
+  return csv([
+    'schema_version', 'scenario', 'algorithm', 'objective', 'found', 'path_steps', 'terrain_cost', 'quarter_turns',
+    'turn_cost', 'total_cost', 'expanded_cells', 'expanded_states', 'runtime_median_ms', 'runtime_samples', 'path_row_col',
+  ], Object.entries(results).map(([algorithm, result]) => [
+    1, config.scenario, algorithm, algorithm === 'bfs' ? 'min_steps' : 'min_cost',
+    Number(result.found), result.steps, result.found ? money(result.groundCost) : '', result.turns,
+    result.found ? money(result.turnCost) : '', result.found ? money(result.totalCost) : '',
+    result.expandedCells, result.expandedStates, result.timeMs.toFixed(6), result.samples,
+    result.path.map(cell => Math.floor(cell / config.cols) + ':' + cell % config.cols).join('|'),
+  ]));
+}
+
+const $ = id => document.getElementById(id);
+const storageKey = 'robot-path-planning-lab:configuration:v1';
+const brushes = {
+  wall: ['障碍', '▧', '点击或拖动以绘制障碍。'],
+  terrain: ['地形', '◩', '用笔刷成本为网格上色。'],
+  erase: ['擦除', '◇', '恢复通行并将地形成本设为 1。'],
+  start: ['起点', 'S', '点击网格放置起点。'],
+  goal: ['终点', 'G', '点击网格放置终点。'],
+};
+const canvas = $('map');
+const ctx = canvas.getContext('2d');
+const scrubber = $('scrubber');
+const paintCost = $('brush-cost');
+const turnCost = $('turn-cost');
+const exportMenu = $('export-menu');
+const fileInput = $('file-input');
+
+let config = makePreset('terrain');
+try {
+  const saved = localStorage.getItem(storageKey);
+  if (saved) config = parseConfigCSV(saved);
+} catch {}
+let results = null;
+let positions = {};
+let active = 'astar';
+let brush = 'wall';
+let playing = false;
+let frameId = 0;
+let lastFrame = 0;
+let budget = 0;
+let pointer = null;
+let hover = -1;
+let keyboardCell = -1;
+let geometry;
+let noticeTimer;
+
+function element(tag, className, value) {
+  const item = document.createElement(tag);
+  if (className) item.className = className;
+  if (value !== undefined) item.textContent = value;
+  return item;
+}
+
+function toast(message) {
+  clearTimeout(noticeTimer);
+  $('notice').textContent = message;
+  $('notice').hidden = false;
+  noticeTimer = setTimeout(() => { $('notice').hidden = true; }, 3550);
+}
+function persist() {
+  try { localStorage.setItem(storageKey, configCSV(config)); } catch {}
+}
+function addOption(container, id, title, symbol, color, onClick) {
+  const button = element('button');
+  button.dataset.key = id;
+  const icon = element('i', color ? 'dot' : 'symbol', symbol);
+  icon.setAttribute('aria-hidden', 'true');
+  if (color) button.style.setProperty('--algorithm-color', color);
+  button.append(icon, title);
+  button.addEventListener('click', onClick);
+  $(container).append(button);
+}
+for (const [id, preset] of Object.entries(PRESETS)) {
+  addOption('presets', id, preset.title, preset.symbol, null, () => {
+    loadConfig(makePreset(id));
+    calculate(false);
+    $('announcement').textContent = preset.title + '已载入。';
+  });
+}
+for (const [id, [name, symbol]] of Object.entries(brushes)) {
+  addOption('brushes', id, name, symbol, null, () => {
+    brush = id;
+    updateBrush();
+  });
+}
+for (const [id, algorithm] of Object.entries(ALGORITHMS)) {
+  addOption('algorithms', id, algorithm.name, undefined, algorithm.color, () => {
+    stopPlayback();
+    active = id;
+    showResults();
+  });
+}
+
+function pressed(container, value) {
+  for (const button of $(container).children) button.setAttribute('aria-pressed', String(button.dataset.key === value));
+}
+function updateBrush() {
+  pressed('brushes', brush);
+  $('brush-hint').textContent = brushes[brush][2];
+}
+function updateScenario() {
+  pressed('presets', config.scenario);
+  $('scenario-hint').textContent = PRESETS[config.scenario]?.hint ?? '自定义地图，可导出配置以复现实验。';
+}
+function updateConfigControls() {
+  $('grid-size').textContent = config.cols + ' × ' + config.rows;
+  $('cols').value = config.cols;
+  $('rows').value = config.rows;
+  $('heading').value = config.heading;
+  turnCost.value = money(config.turn);
+  updateScenario();
+}
+function coordinates(cell) {
+  return [Math.floor(cell / config.cols), cell % config.cols];
+}
+function updateHover() {
+  if (hover < 0) {
+    $('coordinates').textContent = '行 · 列';
+    return;
+  }
+  const terrain = config.walls[hover] ? '障碍' : money(config.terrain[hover]);
+  $('coordinates').textContent = coordinates(hover).join(', ') + '  ·  ' + terrain;
+}
+function loadConfig(next) {
+  config = next;
+  hover = -1;
+  keyboardCell = -1;
+  updateConfigControls();
+  updateHover();
+  persist();
+}
+function edited() {
+  const hadResults = Boolean(results);
+  if (config.scenario !== 'custom') {
+    config.scenario = 'custom';
+    updateScenario();
+  }
+  if (hadResults) {
+    stopPlayback();
+    results = null;
+    positions = {};
+    showResults();
+  } else {
+    drawMap();
+  }
+  updateHover();
+}
+function calculate(animate) {
+  stopPlayback();
+  results = runExperiment(config);
+  positions = Object.fromEntries(Object.entries(results).map(([id, result]) => [id, animate ? 0 : result.events.length]));
+  if (animate) startPlayback();
+  showResults();
+}
+
+function currentResult() {
+  return results?.[active];
+}
+function stat(id, value, unit) {
+  const item = $(id);
+  item.textContent = value ?? '—';
+  if (value != null && unit) item.append(' ', element('small', null, unit));
+}
+function showResults() {
+  const result = currentResult();
+  const algorithm = ALGORITHMS[active];
+  document.documentElement.style.setProperty('--map-color', algorithm.color);
+  pressed('algorithms', active);
+  $('active-algorithm').textContent = algorithm.name;
+  $('active-goal').textContent = active === 'bfs' ? '按位置搜索 · 最少步数' : '按位置与方向搜索 · 最低代价';
+  stat('stat-cost', money(result?.totalCost));
+  stat('stat-steps', result?.steps, '步');
+  stat('stat-cells', result?.expandedCells, '格');
+  stat('stat-time', result?.timeMs.toFixed(3), 'ms');
+  stat('stat-terrain', money(result?.groundCost));
+  stat('stat-turn', result?.found ? money(result.turnCost) + ' / ' + result.turns + ' 次' : null);
+  stat('stat-states', result?.expandedStates);
+  $('results-export').disabled = !results;
+  const rows = Object.entries(ALGORITHMS).map(([id, info]) => {
+    const data = results?.[id];
+    const row = element('tr');
+    row.dataset.active = String(active === id);
+    const th = element('th');
+    th.scope = 'row';
+    const label = element('span', 'row-name');
+    label.style.setProperty('--algorithm-color', info.color);
+    label.append(element('i', 'dot'), info.name);
+    th.append(label);
+    row.append(th, element('td', null, info.goal),
+      element('td', !data ? '' : data.found ? 'found' : 'unreachable',
+        !data ? '待运行' : data.found ? '找到路径' : '不可达'));
+    for (const value of [data?.steps ?? '—', money(data?.totalCost), data?.expandedCells ?? '—',
+      data?.expandedStates ?? '—', data ? data.timeMs.toFixed(3) + ' ms' : '—']) {
+      row.append(element('td', null, value));
+    }
+    return row;
+  });
+  $('comparison-body').replaceChildren(...rows);
+  showFrame();
+}
+
+function showFrame() {
+  const result = currentResult();
+  const position = positions[active] ?? 0;
+  const length = result?.events.length ?? 0;
+  const full = position === length;
+  $('counter').textContent = position + ' / ' + length;
+  scrubber.max = Math.max(1, length);
+  scrubber.value = position;
+  scrubber.disabled = !result;
+  $('previous').disabled = $('restart').disabled = position === 0;
+  $('next').disabled = $('finish').disabled = full;
+  $('play').disabled = !result;
+  $('play').title = playing ? '暂停' : '播放';
+  $('play').setAttribute('aria-label', $('play').title);
+  $('play').firstElementChild.className = playing ? 'pause-icon' : 'play-icon';
+
+  let title = '待运行';
+  let explanation = '运行实验以生成搜索轨迹。';
+  if (result && position === 0) {
+    title = '搜索起点';
+    explanation = '前进一步，查看第一个展开状态。';
+  } else if (result && full) {
+    title = result.found ? '已找到路径' : '终点不可达';
+    explanation = result.found ? result.steps + ' 步 · 累计代价 ' + money(result.totalCost) : '可达状态已全部展开。';
+  } else if (result) {
+    const event = result.events[position - 1];
+    title = '展开 (' + coordinates(event.cell).join(', ') + ')';
+    explanation = active === 'bfs' ? '深度 ' + event.score :
+      '方向 ' + (DIRECTIONS[event.heading]?.name ?? '自由') + ' · 到达代价 ' + money(event.score);
+  }
+  $('trace-title').textContent = title;
+  $('trace-detail').textContent = explanation;
+  drawMap();
+}
+
+function stopPlayback() {
+  if (frameId) cancelAnimationFrame(frameId);
+  playing = false;
+  frameId = 0;
+}
+function startPlayback() {
+  stopPlayback();
+  playing = true;
+  lastFrame = budget = 0;
+  frameId = requestAnimationFrame(tick);
+}
+function tick(now) {
+  const result = currentResult();
+  if (!playing || !result) return;
+  if (lastFrame) budget += Math.min(now - lastFrame, 100) * Number($('speed').value) / 1000;
+  lastFrame = now;
+  const steps = Math.floor(budget);
+  if (steps) {
+    budget -= steps;
+    positions[active] = Math.min(result.events.length, positions[active] + steps);
+    if (positions[active] === result.events.length) stopPlayback();
+    showFrame();
+  }
+  if (playing) frameId = requestAnimationFrame(tick);
+}
+function seek(position) {
+  if (!currentResult()) return;
+  positions[active] = Math.max(0, Math.min(position, currentResult().events.length));
+  stopPlayback();
+  showFrame();
+}
+$('run').addEventListener('click', () => {
+  calculate(true);
+  $('announcement').textContent = '三种算法已完成计算，正在播放当前搜索。';
+});
+$('play').addEventListener('click', () => {
+  if (playing) stopPlayback();
+  else {
+    if (positions[active] === currentResult().events.length) positions[active] = 0;
+    startPlayback();
+  }
+  showFrame();
+});
+$('restart').addEventListener('click', () => seek(0));
+$('previous').addEventListener('click', () => seek(positions[active] - 1));
+$('next').addEventListener('click', () => seek(positions[active] + 1));
+$('finish').addEventListener('click', () => seek(currentResult().events.length));
+scrubber.addEventListener('input', () => seek(Number(scrubber.value)));
+
+function cost(input) {
+  return input.value && input.validity.valid ? Math.round(input.valueAsNumber * 100) : null;
+}
+turnCost.addEventListener('input', () => {
+  const next = cost(turnCost);
+  if (next == null || next === config.turn) return;
+  config.turn = next;
+  edited();
+  persist();
+});
+turnCost.addEventListener('change', () => {
+  if (cost(turnCost) === null) toast('转向代价须在 0 至 99 之间，最多两位小数。');
+  turnCost.value = money(config.turn);
+});
+$('heading').addEventListener('change', event => {
+  config.heading = Number(event.target.value);
+  edited();
+  persist();
+});
+$('size-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const rows = $('rows').valueAsNumber;
+  const cols = $('cols').valueAsNumber;
+  if (rows === config.rows && cols === config.cols) return;
+  const next = { ...config, rows, cols, scenario: 'custom',
+    terrain: Array(rows * cols).fill(100), walls: Array(rows * cols).fill(0) };
+  for (let row = 0; row < Math.min(rows, config.rows); row++) {
+    for (let col = 0; col < Math.min(cols, config.cols); col++) {
+      next.terrain[row * cols + col] = config.terrain[row * config.cols + col];
+      next.walls[row * cols + col] = config.walls[row * config.cols + col];
+    }
+  }
+  function clamped(cell) {
+    const [row, col] = coordinates(cell);
+    return Math.min(row, rows - 1) * cols + Math.min(col, cols - 1);
+  }
+  next.start = clamped(config.start);
+  next.goal = clamped(config.goal);
+  if (config.start !== config.goal && next.start === next.goal) {
+    next.goal += next.goal === rows * cols - 1 ? -1 : 1;
+  }
+  next.walls[next.start] = next.walls[next.goal] = 0;
+  loadConfig(next);
+  edited();
+  event.currentTarget.closest('details').open = false;
+  toast('网格尺寸已更新。');
+});
+
+function toggleExport(open) {
+  exportMenu.hidden = !open;
+  $('export-trigger').setAttribute('aria-expanded', String(open));
+}
+$('export-trigger').addEventListener('click', () => toggleExport(exportMenu.hidden));
+document.addEventListener('pointerdown', event => {
+  if (!event.target.closest('.export-wrap')) toggleExport(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !exportMenu.hidden) {
+    toggleExport(false);
+    $('export-trigger').focus();
+  }
+});
+function download(kind, content) {
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
+  const link = element('a');
+  link.href = url;
+  link.download = 'path-planning-' + config.scenario + '-' + kind + '.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toggleExport(false);
+  $('export-trigger').focus();
+}
+$('config-export').addEventListener('click', () => download('config', configCSV(config)));
+$('results-export').addEventListener('click', () => {
+  if (results) download('results', resultsCSV(config, results));
+});
+$('config-import').addEventListener('click', () => {
+  toggleExport(false);
+  fileInput.click();
+});
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  fileInput.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 512_000) throw new Error('配置 CSV 大小不能超过 512 KB。');
+    loadConfig(parseConfigCSV(await file.text()));
+    calculate(false);
+    toast('实验配置已导入，三种算法已重新计算。');
+  } catch (error) {
+    toast(error.message);
+  }
+});
+
+function paint(cell) {
+  if (brush === 'start' || brush === 'goal') {
+    if (config[brush] === cell) return false;
+    config[brush] = cell;
+    config.walls[cell] = 0;
+  } else if (brush === 'wall') {
+    if (cell === config.start || cell === config.goal || config.walls[cell]) return false;
+    config.walls[cell] = 1;
+  } else {
+    const value = brush === 'terrain' ? cost(paintCost) : 100;
+    if (value === null || (config.terrain[cell] === value && !config.walls[cell])) return false;
+    config.walls[cell] = 0;
+    config.terrain[cell] = value;
+  }
+  return true;
+}
+function stroke(previous, cell) {
+  if (previous < 0) return paint(cell);
+  let [row, col] = coordinates(previous);
+  const [endRow, endCol] = coordinates(cell);
+  const dr = Math.abs(endRow - row);
+  const dc = Math.abs(endCol - col);
+  const rowStep = row < endRow ? 1 : -1;
+  const colStep = col < endCol ? 1 : -1;
+  let error = dc - dr;
+  let dirty = false;
+  while (row !== endRow || col !== endCol) {
+    const twice = 2 * error;
+    if (twice > -dr) { error -= dr; col += colStep; }
+    if (twice < dc) { error += dc; row += rowStep; }
+    dirty = paint(row * config.cols + col) || dirty;
+  }
+  return dirty;
+}
+function locate(event) {
+  if (!geometry) return -1;
+  const rect = canvas.getBoundingClientRect();
+  const col = Math.floor((event.clientX - rect.left - geometry.left) / geometry.cell);
+  const row = Math.floor((event.clientY - rect.top - geometry.top) / geometry.cell);
+  return row >= 0 && row < config.rows && col >= 0 && col < config.cols ? row * config.cols + col : -1;
+}
+function indicate(cell) {
+  if (hover === cell) return;
+  hover = cell;
+  updateHover();
+  drawMap();
+}
+canvas.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  const cell = locate(event);
+  if (cell < 0) return;
+  keyboardCell = -1;
+  indicate(cell);
+  if (brush === 'terrain' && cost(paintCost) === null) {
+    paintCost.reportValidity();
+    return;
+  }
+  const dirty = paint(cell);
+  if (dirty) edited();
+  if (brush === 'start' || brush === 'goal') {
+    if (dirty) persist();
+    return;
+  }
+  pointer = { id: event.pointerId, cell, dirty };
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove', event => {
+  if (!event.isPrimary) return;
+  const cell = locate(event);
+  if (pointer?.id === event.pointerId) {
+    if (cell >= 0 && cell !== pointer.cell && stroke(pointer.cell, cell)) {
+      pointer.dirty = true;
+      edited();
+    }
+    pointer.cell = cell;
+  }
+  keyboardCell = -1;
+  indicate(cell);
+});
+function stopPointer(event) {
+  if (pointer?.id !== event.pointerId) return;
+  if (pointer.dirty) persist();
+  pointer = null;
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, stopPointer);
+canvas.addEventListener('pointerleave', () => { if (!pointer) indicate(-1); });
+
+const keyMoves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+canvas.addEventListener('keydown', event => {
+  const move = keyMoves[event.key];
+  const apply = event.key === ' ' || event.key === 'Enter';
+  if (!move && !apply) return;
+  event.preventDefault();
+  if (keyboardCell < 0) keyboardCell = hover >= 0 ? hover : config.start;
+  if (move) {
+    const [row, col] = coordinates(keyboardCell);
+    const nextRow = Math.max(0, Math.min(config.rows - 1, row + move[0]));
+    const nextCol = Math.max(0, Math.min(config.cols - 1, col + move[1]));
+    keyboardCell = nextRow * config.cols + nextCol;
+  } else if (brush === 'terrain' && cost(paintCost) === null) {
+    paintCost.reportValidity();
+  } else if (paint(keyboardCell)) {
+    edited();
+    persist();
+  }
+  indicate(keyboardCell);
+  const info = config.walls[keyboardCell] ? '障碍' : '地形成本 ' + money(config.terrain[keyboardCell]);
+  $('announcement').textContent = '网格 ' + coordinates(keyboardCell).join(', ') + '，' + info + '。';
+});
+canvas.addEventListener('blur', () => {
+  if (keyboardCell < 0) return;
+  keyboardCell = -1;
+  indicate(-1);
+});
+
+function terrainColor(cost) {
+  if (cost === 100) return '#101d2d';
+  if (cost < 100) return '#14343a';
+  if (cost < 250) return '#3b302f';
+  if (cost < 400) return '#4a3731';
+  if (cost < 600) return '#5d4034';
+  return '#704936';
+}
+function drawMap() {
+  const width = canvas.clientWidth;
+  if (!width) return;
+  const left = width < 475 ? 22 : 27;
+  const top = width < 475 ? 22 : 26;
+  const cell = (width - left - 8) / config.cols;
+  const height = Math.ceil(top + config.rows * cell + 8);
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const pixelsWide = Math.round(width * ratio);
+  const pixelsHigh = Math.round(height * ratio);
+  if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
+    canvas.width = pixelsWide;
+    canvas.height = pixelsHigh;
+    canvas.style.height = height + 'px';
+  }
+  geometry = { left, top, cell };
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = '#0b1420';
+  ctx.fillRect(0, 0, width, height);
+  const position = positions[active] ?? 0;
+  const result = currentResult();
+  const expanded = new Uint8Array(config.rows * config.cols);
+  const open = new Int16Array(expanded.length);
+  let current = -1;
+  if (result) {
+    open[config.start] = 1;
+    for (let index = 0; index < position; index++) {
+      const event = result.events[index];
+      current = event.cell;
+      expanded[current] = 1;
+      open[current]--;
+      for (const next of event.opened) open[next]++;
+    }
+  }
+  const color = ALGORITHMS[active].color;
+  const xOf = col => left + col * cell;
+  const yOf = row => top + row * cell;
+  const center = id => {
+    const [row, col] = coordinates(id);
+    return [xOf(col) + cell / 2, yOf(row) + cell / 2];
+  };
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '10px monospace';
+  ctx.fillStyle = '#849ab0';
+  const colStride = cell < 12 ? 5 : cell < 22 ? 3 : 2;
+  const rowStride = cell < 13 ? 3 : 1;
+  for (let col = 0; col < config.cols; col += colStride) ctx.fillText(String(col).padStart(2, '0'), xOf(col) + cell / 2, top / 2);
+  for (let row = 0; row < config.rows; row += rowStride) ctx.fillText(String(row).padStart(2, '0'), left / 2, yOf(row) + cell / 2);
+
+  for (let row = 0; row < config.rows; row++) {
+    for (let col = 0; col < config.cols; col++) {
+      const id = row * config.cols + col;
+      const x = xOf(col);
+      const y = yOf(row);
+      const wall = config.walls[id];
+      const ground = config.terrain[id];
+      ctx.fillStyle = wall ? '#3a4d66' : terrainColor(ground);
+      ctx.fillRect(x, y, cell, cell);
+      if (wall && cell > 10) {
+        ctx.strokeStyle = '#536881';
+        ctx.lineWidth = .65;
+        ctx.beginPath();
+        ctx.moveTo(x + cell * .23, y + cell * .78);
+        ctx.lineTo(x + cell * .78, y + cell * .23);
+        ctx.stroke();
+      } else if (expanded[id] || open[id] > 0) {
+        ctx.globalAlpha = expanded[id] ? .23 : .08;
+        ctx.fillStyle = color;
+        ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        ctx.globalAlpha = 1;
+        if (open[id] > 0 && cell >= 9) {
+          ctx.globalAlpha = .5;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = .8;
+          ctx.setLineDash([2, 2]);
+          ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+      }
+      if (!wall && ground !== 100 && cell >= 17) {
+        ctx.font = Math.max(8, Math.min(10, cell * .4)) + 'px monospace';
+        ctx.fillStyle = ground < 100 ? '#a6ded7' : '#f0c199';
+        ctx.fillText(String(ground / 100), x + cell / 2, y + cell / 2);
+      }
+    }
+  }
+  ctx.beginPath();
+  for (let col = 0; col <= config.cols; col++) {
+    ctx.moveTo(xOf(col), top);
+    ctx.lineTo(xOf(col), yOf(config.rows));
+  }
+  for (let row = 0; row <= config.rows; row++) {
+    ctx.moveTo(left, yOf(row));
+    ctx.lineTo(xOf(config.cols), yOf(row));
+  }
+  ctx.strokeStyle = '#2a3c51';
+  ctx.lineWidth = .7;
+  ctx.stroke();
+
+  if (result?.found && position === result.events.length && result.path.length > 1) {
+    ctx.beginPath();
+    result.path.forEach((id, index) => {
+      const point = center(id);
+      if (!index) ctx.moveTo(...point);
+      else ctx.lineTo(...point);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(2, Math.min(4.25, cell * .18));
+    ctx.shadowBlur = 7;
+    ctx.shadowColor = color;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+  function outline(id, line, margin) {
+    const [row, col] = coordinates(id);
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(xOf(col) + margin, yOf(row) + margin, cell - margin * 2, cell - margin * 2);
+  }
+  if (current >= 0 && position < result.events.length) outline(current, color, 2);
+
+  function endpoint(id, background, label) {
+    const [x, y] = center(id);
+    const size = Math.min(20, cell * .79);
+    ctx.fillStyle = background;
+    ctx.beginPath();
+    ctx.roundRect(x - size / 2, y - size / 2, size, size, Math.min(4, size / 5));
+    ctx.fill();
+    if (size < 8) return;
+    ctx.fillStyle = '#142520';
+    ctx.font = 'bold ' + Math.max(7, size * .58) + 'px monospace';
+    ctx.fillText(label, x, y);
+  }
+  if (config.start === config.goal) endpoint(config.start, '#f2db85', '◎');
+  else {
+    endpoint(config.start, '#6beaaf', 'S');
+    endpoint(config.goal, '#ffae63', 'G');
+  }
+  if (hover >= 0) outline(hover, '#f0f5fd', .8);
+}
+
+function drawBrand() {
+  const brand = $('brand').getContext('2d');
+  brand.scale(2, 2);
+  brand.strokeStyle = '#2b5655';
+  for (const line of [9, 18, 27]) {
+    brand.beginPath();
+    brand.moveTo(line, 5);
+    brand.lineTo(line, 31);
+    brand.moveTo(5, line);
+    brand.lineTo(31, line);
+    brand.stroke();
+  }
+  brand.strokeStyle = brand.fillStyle = '#7aedca';
+  brand.lineWidth = 2.5;
+  brand.lineJoin = 'round';
+  brand.beginPath();
+  brand.moveTo(9, 25);
+  brand.lineTo(9, 18);
+  brand.lineTo(18, 18);
+  brand.lineTo(18, 10);
+  brand.lineTo(27, 10);
+  brand.stroke();
+  for (const [x, y] of [[9, 25], [27, 10]]) {
+    brand.beginPath();
+    brand.arc(x, y, 2.6, 0, 2 * Math.PI);
+    brand.fill();
+  }
+}
+
+drawBrand();
+updateConfigControls();
+updateBrush();
+updateHover();
+calculate(false);
+new ResizeObserver(drawMap).observe(canvas.parentElement);
+
+</script>
+</body>
+</html>
