@@ -1,0 +1,151 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='624' height='550' viewBox='0 0 624 550' font-family='Arial, sans-serif' fill='#16334a'>
+<rect width='100%' height='100%' fill='#fafbfc'/>
+<text x='32' y='38' font-size='23' font-weight='bold'>A*  /  04_weighted_detour</text>
+<text x='32' y='68' font-size='16'>13 moves     /     cost 13     /     19 expanded</text>
+<rect x='33' y='96' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='37' y='110' font-size='12'>1</text>
+<rect x='89' y='96' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='93' y='110' font-size='12'>1</text>
+<rect x='145' y='96' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='149' y='110' font-size='12'>1</text>
+<rect x='201' y='96' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='205' y='110' font-size='12'>1</text>
+<rect x='257' y='96' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='261' y='110' font-size='12'>1</text>
+<rect x='313' y='96' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='317' y='110' font-size='12'>1</text>
+<rect x='369' y='96' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='373' y='110' font-size='12'>1</text>
+<rect x='425' y='96' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='429' y='110' font-size='12'>1</text>
+<rect x='481' y='96' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='485' y='110' font-size='12'>1</text>
+<rect x='537' y='96' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='541' y='110' font-size='12'>1</text>
+<rect x='33' y='152' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='37' y='166' font-size='12'>1</text>
+<rect x='89' y='152' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='93' y='166' font-size='12'>1</text>
+<rect x='145' y='152' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='149' y='166' font-size='12'>1</text>
+<rect x='201' y='152' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='205' y='166' font-size='12'>1</text>
+<rect x='257' y='152' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='261' y='166' font-size='12'>1</text>
+<rect x='313' y='152' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='317' y='166' font-size='12'>1</text>
+<rect x='369' y='152' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='373' y='166' font-size='12'>1</text>
+<rect x='425' y='152' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='429' y='166' font-size='12'>1</text>
+<rect x='481' y='152' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='485' y='166' font-size='12'>1</text>
+<rect x='537' y='152' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='541' y='166' font-size='12'>1</text>
+<rect x='33' y='208' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='37' y='222' font-size='12'>1</text>
+<rect x='89' y='208' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='93' y='222' font-size='12'>1</text>
+<rect x='145' y='208' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='149' y='222' font-size='12'>1</text>
+<rect x='201' y='208' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='205' y='222' font-size='12'>8</text>
+<rect x='257' y='208' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='261' y='222' font-size='12'>8</text>
+<rect x='313' y='208' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='317' y='222' font-size='12'>8</text>
+<rect x='369' y='208' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='373' y='222' font-size='12'>8</text>
+<rect x='425' y='208' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='429' y='222' font-size='12'>8</text>
+<rect x='481' y='208' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='485' y='222' font-size='12'>1</text>
+<rect x='537' y='208' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='541' y='222' font-size='12'>1</text>
+<rect x='33' y='264' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='37' y='278' font-size='12'>1</text>
+<rect x='89' y='264' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='93' y='278' font-size='12'>1</text>
+<rect x='145' y='264' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='149' y='278' font-size='12'>1</text>
+<rect x='201' y='264' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='205' y='278' font-size='12'>8</text>
+<rect x='257' y='264' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='261' y='278' font-size='12'>8</text>
+<rect x='313' y='264' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='317' y='278' font-size='12'>8</text>
+<rect x='369' y='264' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='373' y='278' font-size='12'>8</text>
+<rect x='425' y='264' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='429' y='278' font-size='12'>8</text>
+<rect x='481' y='264' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='485' y='278' font-size='12'>1</text>
+<rect x='537' y='264' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='541' y='278' font-size='12'>1</text>
+<rect x='33' y='320' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='37' y='334' font-size='12'>1</text>
+<rect x='89' y='320' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='93' y='334' font-size='12'>1</text>
+<rect x='145' y='320' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='149' y='334' font-size='12'>1</text>
+<rect x='201' y='320' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='205' y='334' font-size='12'>8</text>
+<rect x='257' y='320' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='261' y='334' font-size='12'>8</text>
+<rect x='313' y='320' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='317' y='334' font-size='12'>8</text>
+<rect x='369' y='320' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='373' y='334' font-size='12'>8</text>
+<rect x='425' y='320' width='54' height='54' rx='4' fill='#f6b47c'/>
+<text x='429' y='334' font-size='12'>8</text>
+<rect x='481' y='320' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='485' y='334' font-size='12'>1</text>
+<rect x='537' y='320' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='541' y='334' font-size='12'>1</text>
+<rect x='33' y='376' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='37' y='390' font-size='12'>1</text>
+<rect x='89' y='376' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='93' y='390' font-size='12'>1</text>
+<rect x='145' y='376' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='149' y='390' font-size='12'>1</text>
+<rect x='201' y='376' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='205' y='390' font-size='12'>1</text>
+<rect x='257' y='376' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='261' y='390' font-size='12'>1</text>
+<rect x='313' y='376' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='317' y='390' font-size='12'>1</text>
+<rect x='369' y='376' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='373' y='390' font-size='12'>1</text>
+<rect x='425' y='376' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='429' y='390' font-size='12'>1</text>
+<rect x='481' y='376' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='485' y='390' font-size='12'>1</text>
+<rect x='537' y='376' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='541' y='390' font-size='12'>1</text>
+<rect x='33' y='432' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='37' y='446' font-size='12'>1</text>
+<rect x='89' y='432' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='93' y='446' font-size='12'>1</text>
+<rect x='145' y='432' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='149' y='446' font-size='12'>1</text>
+<rect x='201' y='432' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='205' y='446' font-size='12'>1</text>
+<rect x='257' y='432' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='261' y='446' font-size='12'>1</text>
+<rect x='313' y='432' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='317' y='446' font-size='12'>1</text>
+<rect x='369' y='432' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='373' y='446' font-size='12'>1</text>
+<rect x='425' y='432' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='429' y='446' font-size='12'>1</text>
+<rect x='481' y='432' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='485' y='446' font-size='12'>1</text>
+<rect x='537' y='432' width='54' height='54' rx='4' fill='#e5edf3'/>
+<text x='541' y='446' font-size='12'>1</text>
+<polyline fill='none' stroke='#1556cf' stroke-width='6' stroke-linejoin='round' points='60,291 116,291 172,291 172,235 172,179 228,179 284,179 340,179 396,179 452,179 508,179 564,179 564,235 564,291 '/>
+<circle cx='60' cy='291' r='15' fill='#00755c'/>
+<text x='60' y='296' text-anchor='middle' font-size='14' fill='white' font-weight='bold'>S</text>
+<circle cx='564' cy='291' r='15' fill='#b73543'/>
+<text x='564' y='296' text-anchor='middle' font-size='14' fill='white' font-weight='bold'>G</text>
+<text x='32' y='525' font-size='14'>S = start     G = goal     Blue = route     Dark = wall     Numbers = entry costs</text>
+</svg>

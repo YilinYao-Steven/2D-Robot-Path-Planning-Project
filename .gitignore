@@ -1,10 +1,6 @@
 # Project executable
 path_test
 
-# Generated experiment results
-test_results.csv
-results/
-
 # macOS
 .DS_Store
 *.dSYM/
